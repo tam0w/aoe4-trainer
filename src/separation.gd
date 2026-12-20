@@ -24,7 +24,10 @@ static func resolve(s,dt: float) -> void:
 		var key := Vector2i(u.pos/CELL)
 		if not buckets.has(key): buckets[key]=[]
 		buckets[key].append(u)
-		if u.mode=="hold" or u.get("braced",false) or u.get("stunned_until",0.0)>s.elapsed: continue
+		if u.has("emplacement") or u.mode=="hold" or u.get("braced",false) or u.get("stunned_until",0.0)>s.elapsed: continue
+		# A ram stays planted during its swing. Keep separating regular
+		# melee bodies so a packed group cannot bypass a spear screen.
+		if u.kind=="ram" and u.get("engage_at",-1.0)==s.elapsed and s.Combat.AttackTiming.aiming(s,u): continue
 		var march: bool=u.mode in ["move","attack"] or (u.mode=="patrol" and u.kind!="villager")
 		if march or u.get("engage_at",-1.0)==s.elapsed or u.mode=="escaping" or u.has("raid_target"):
 			moving.append(u)
@@ -68,7 +71,7 @@ static func resolve(s,dt: float) -> void:
 		if march:
 			# Reduce the correction at the end of a leg so queued orders
 			# can still reach their exact waypoint on the next tick.
-			var step: float=s.pace(u.kind)*dt
+			var step: float=u.get("march_speed",s.pace(u.kind))*dt
 			var fade:=clampf((u.pos.distance_to(u.dest)-step)/radius[u.id],0.0,1.0)
 			shift=shift.limit_length(step*0.72)*fade
 			# Spend part of this step on the sidestep. Do not speed up.

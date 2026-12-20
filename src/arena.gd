@@ -966,6 +966,7 @@ func draw_card() -> void:
 			if u.kind in Practice.BUILDING_KEYS:
 				if not u.queue.is_empty(): detail = binds.label(u.queue[0])
 				else: detail = "Idle"
+			elif u.has("emplacement") and sim.SiegeTiming.phase(sim,u): detail=sim.SiegeTiming.phase(sim,u)
 			elif u.hp < 1: detail = "%d%% health"%roundi(100*u.hp)
 			if u.get("sheltered_count",0)>0:
 				if detail and detail!="Idle": detail+=" · "

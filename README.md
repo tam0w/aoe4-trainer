@@ -1,6 +1,8 @@
-# tam0w’s AoE4 practice
+# aoe4-trainer
 
-Practice camera moves, hotkeys and army control in a desktop browser. This is a browser-only release. You can practice without installing the game or creating an account.
+Practise the few seconds that are hard to repeat in a match. Bring your AoE4 hotkeys, isolate one action, then change the approach or timing and see if you can still do it. The trainer runs in a desktop browser without an account or game installation.
+
+The [scenario editor](#creating-and-repeating-scenarios) is the same tool used to build every exercise in the library. When an exercise rewards a move that would fail in AoE4, that is a bug worth reporting. Include the scenario, setup, commands and observed outcome. Keep profiles and personal settings private.
 
 ## Browser
 
@@ -184,6 +186,15 @@ On the results screen, open **Details** beside an attempt to see when you select
 
 Under **Brief and camera**, new Live scenarios use **Aim before firing** for ranged infantry and mangonels. Changing targets or moving before release interrupts aim. Existing scenarios without this option retain instant release. In **Units and buildings**, select a compatible enemy guard or raider to enable retreating between shots, moving around spears, pulling back injured troops or aiming at groups. See [attack timing](research/mechanics-transfer.md) and [opponent behavior](research/tactics.md) for the data and remaining differences.
 
+### Practising attack timing
+
+- **Knights.** A charge hits on contact. At close range a sword swing takes half a second. Pull out too early and the swing is cancelled.
+- **Ranged infantry.** With **Aim before firing**, the target takes damage when the shot lands. Move after release and the shot continues. Changing focus cannot redirect a shot already in the air. Several archers may waste arrows on the same low-health target.
+- **Siege.** Watch the progress ring or select the engine to check whether it is packing or deploying. A mangonel needs a second to pack after firing. A trebuchet needs three seconds to deploy and two to pack.
+- **Mixed groups.** Nearby cavalry and siege given one move order travel at the slower pace. Give cavalry a separate order to chase or retreat at full speed.
+
+The [melee](research/melee-timing.md), [siege](research/siege-timing.md), [ranged](research/mechanics-transfer.md) and [formation](research/spacing.md) notes distinguish reference data from estimates.
+
 ### Setting up a fight in the editor
 
 Choose **Live** combat. Under **Objectives**, select **Surround ranged troops** and choose enemy ranged infantry, or **Draw a charge into spears** and choose the friendly group that should draw the charge. The second rule also needs a friendly spear line and enemy cavalry.
@@ -209,7 +220,7 @@ See [charge and brace timing](research/charge.md), [mangonel flight and damage](
 
 The simulation models local decisions. Opponents have no strategic planner or resource economy. Workers use short gathering routes and abstract loads. Repair costs, trade income, fishing income, age prerequisites, wall climbing, naval trade routes and civilization bonuses are outside the model. Construction is immediate and aging up uses two generic landmarks.
 
-Movement uses unit centers and a graph of connected terrain regions. Large units can fit through narrow channels. Nearby fighters separate in live combat, but formations and collisions are approximate. Combat runs at 30 Hz. Live mangonel shots resolve on landing. Most other attacks resolve on release. Charge timings, spear interception, projectile speed, splash, healing, garrison volleys and pursuit use trainer approximations. In practice combat, defenders have a health floor and raiders retreat at about 64% HP. Population limits apply to population-block exercises.
+Movement uses unit centers and a graph of connected terrain regions. Large units can fit through narrow channels. Nearby fighters separate in live combat, but formations and collisions are approximate. Combat runs at 30 Hz. Live mangonel shots resolve on landing. Aimed infantry shots and defensive arrows also travel in Live exercises with aiming enabled. Naval broadsides and other direct siege attacks resolve on release. Charge timings, spear interception, projectile speed, splash, healing, garrison volleys and pursuit use trainer approximations. In practice combat, defenders have a health floor and raiders retreat at about 64% HP. Population limits apply to population-block exercises.
 
 ## Build and host the website
 
@@ -222,7 +233,7 @@ python3 tools/serve-web.py
 
 For a pack of editable example files, run `godot --headless -s tools/export-scenarios.gd` after building. This checks that every file can be read back and writes `dist/scenarios.zip`. Unzip it and import individual JSON files in the editor.
 
-For a public site, serve the contents of `dist/web/` on a static HTTPS host or upload `dist/tam0w-AoE4-practice-web.zip` to a host that unpacks archives. Serve the site as a top-level page, with `application/wasm` for the WASM file. Enable gzip or Brotli on WASM, JavaScript and PCK files to reduce initial transfer. Revalidate the files on each visit because Godot reuses file names across releases. This build runs on one thread and needs no backend, account system or isolation headers.
+For a public site, serve the contents of `dist/web/` on a static HTTPS host or upload `dist/aoe4-trainer-web.zip` to a host that unpacks archives. Serve the site as a top-level page, with `application/wasm` for the WASM file. Enable gzip or Brotli on WASM, JavaScript and PCK files to reduce initial transfer. Revalidate the files on each visit because Godot reuses file names across releases. This build runs on one thread and needs no backend, account system or isolation headers.
 
 Web startup caches the engine and game data separately under their SHA-256 hashes. A new game build can reuse an unchanged engine. Browser storage restrictions, eviction or closing a private session can require a fresh download. When local Brotli is available, the publisher prepares a quality 11 compressed engine and verifies it against the export. The cached compressed copy stays in `.tools/brotli/` and the server still prepares gzip.
 

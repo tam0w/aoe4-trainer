@@ -214,10 +214,11 @@ func hostiles() -> void:
 	s.tick(3)
 	var attacker: Dictionary=s.units[s._spawn("galley",ship.pos+Vector2(120,0),true)]
 	s.tick(0.1)
+	check(ship.hp==1 and v.hp==1,"galley must finish taking aim")
+	s.tick(0.1)
 	check(v.hp==1 and ship.hp<1 and attacker.hp==1,"ship takes fire while passengers cannot attack or be targeted")
 	ship.hp=0.001
-	attacker.cooldown=0
-	s.tick(0.1)
+	s.tick(1.5)
 	check(ship.hp==0 and v.hp==0 and v.withdrawn and s.Transport.carries(ship)==0,"sinking kills passengers")
 	s.command("hkgroup_select1")
 	check(s.groups[1].is_empty() and s.selected.is_empty(),"lost passengers never reappear through group recall")
@@ -227,7 +228,7 @@ func hostiles() -> void:
 	var id:=s._spawn("archer",WEST)
 	s.select([id])
 	s.order(WATER,ship.id)
-	s.tick(0.1)
+	s.tick(0.2)
 	check(ship.hp==0 and s.units[id].hp>0 and s.units[id].mode=="idle","troops on shore survive destruction during approach")
 
 func bindings() -> void:

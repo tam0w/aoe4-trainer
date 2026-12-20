@@ -71,6 +71,8 @@ func attacks() -> void:
 	defender.mode="hold"
 	focus(rider,defender)
 	s.tick(0.4)
+	check(defender.hp==1 and not rider.has("charge_ready"),"point blank attack still winding up")
+	s.tick(0.4)
 	check(hp(defender)==s.max_health(defender)-ordinary and not rider.has("charge_ready"),"point blank melee gives no lance hit")
 
 func interception() -> void:
@@ -97,7 +99,7 @@ func interception() -> void:
 			var stopped: Vector2=rider.pos
 			s.tick(1.0)
 			check(rider.pos==stopped and spear.hp==1,"no movement or attacks while stunned")
-			s.tick(1.2)
+			s.tick(1.5)
 			check(hp(spear)==86,"after stun use ordinary melee damage")
 	reset()
 	var guard:=spawn("spearman",1450,true)
@@ -159,7 +161,7 @@ func interrupts() -> void:
 	spear.mode="hold"
 	s.select([knight.id])
 	s.order(Vector2(1800,1700))
-	s.tick(1.9)
+	s.tick(2.1)
 	check(not knight.get("charging",false) and not knight.has("stunned_until"),"move command carries no lance bonus or stun")
 	check(knight.hp<1 and spear.hp==1,"spearman still attacks approaching units normally")
 	reset()
@@ -167,6 +169,8 @@ func interrupts() -> void:
 	var farm:=spawn("farm",1600,true)
 	focus(knight,farm)
 	s.tick(1.4)
+	check(farm.hp==1 and not knight.has("charge_ready"),"torch needs its own wind-up")
+	s.tick(0.6)
 	check(farm.hp<1 and not knight.has("charge_ready"),"melee units torch buildings without a charge")
 	reset()
 	s.terrain.setup({"terrain":"mixed","water":[{"x":1400,"y":0,"w":32,"h":4200}]})

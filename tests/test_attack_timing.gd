@@ -33,14 +33,16 @@ func ground(shooter: Dictionary, point: Vector2) -> void:
 	s.command("ability_attack_ground")
 	s.order(point)
 
-func cadence(kind: String, interval: float) -> void:
+func cadence(kind: String, interval: float, startup := 0.25) -> void:
 	reset()
+	if kind in s.Spec.WARSHIPS:
+		s.terrain.setup({"terrain":"mixed","water":[{"x":500,"y":0,"w":900,"h":4200}]})
 	var shooter:=spawn(kind,1000)
 	var target:=spawn("barracks",1450,true)
 	focus(shooter,target)
-	s.tick(8*STEP)
-	check(not shooter.has("last_strike") and s.volleys.is_empty(),kind+" withholds initial shot")
-	check(Timing.aiming(s,shooter) and Timing.progress(s,shooter)>0.9,kind+" shows acquisition")
+	s.tick(ceili(startup/STEP)*STEP)
+	check(shooter.cooldown<=0 and not shooter.has("released_at") and s.volleys.is_empty(),kind+" withholds initial shot")
+	check(Timing.aiming(s,shooter) and Timing.progress(s,shooter)>=1.0-STEP/startup-0.00001,kind+" shows acquisition")
 	var releases: Array[float]=[]
 	for tick in ceili(30*(4*interval+0.5)):
 		var previous: float=shooter.cooldown
@@ -51,7 +53,7 @@ func cadence(kind: String, interval: float) -> void:
 		if releases.size()==5: break
 	check(releases.size()==5,kind+" repeats fire")
 	for i in releases.size():
-		var expected:=STEP+0.25+i*interval
+		var expected:=STEP+startup+i*interval
 		check(releases[i]>=expected-0.00001 and releases[i]<expected+STEP,kind+" cadence %d"%i)
 
 func interrupt() -> void:
@@ -63,34 +65,34 @@ func interrupt() -> void:
 	s.tick(0.2)
 	s.order(Vector2(950,1600))
 	s.tick(0.1)
-	check(first.hp==1 and bow.pos.x<1000 and not Timing.aiming(s,bow),"moving cancels acquisition and does no damage")
+	check(not bow.has("released_at") and bow.pos.x<1000 and not Timing.aiming(s,bow),"moving cancels acquisition before release")
 	focus(bow,first)
 	s.tick(0.2)
-	check(first.hp==1,"resuming needs a fresh aim")
+	check(not bow.has("released_at"),"resuming needs a fresh aim")
 	focus(bow,second)
 	s.tick(0.2)
-	check(first.hp==1 and second.hp==1,"switching targets needs a fresh aim")
+	check(not bow.has("released_at"),"switching targets needs a fresh aim")
 	focus(bow,second)
 	s.tick(0.1)
-	check(first.hp==1 and second.hp<1,"repeating the same order preserves aim")
-	var hit: float=second.hp
+	check(bow.has("released_at") and bow.released_end==second.pos,"repeating the same order preserves aim")
+	var release: float=bow.get("released_at",-1.0)
 	s.order(Vector2(950,2100))
 	s.tick(0.5)
 	focus(bow,second)
 	s.tick(1.0)
-	check(second.hp==hit,"moving after release cannot bypass reload")
+	check(bow.get("released_at",-1.0)==release,"moving after release cannot bypass reload")
 	s.tick(0.15)
-	check(second.hp<hit,"reload continues during kiting")
-	hit=second.hp
+	check(bow.get("released_at",-1.0)>release,"reload continues during kiting")
+	release=bow.get("released_at",-1.0)
 	s.tick(1.45)
 	check(Timing.aiming(s,bow),"next shot includes aim inside existing cooldown")
 	s.order(Vector2(950,1600))
 	s.tick(0.2)
 	focus(bow,second)
 	s.tick(0.2)
-	check(second.hp==hit,"an interrupted second aim cannot fire as soon as cooldown ends")
+	check(bow.get("released_at",-1.0)==release,"an interrupted second aim cannot fire as soon as cooldown ends")
 	s.tick(0.1)
-	check(second.hp<hit,"interrupted second aim only has to reacquire")
+	check(bow.get("released_at",-1.0)>release,"interrupted second aim only has to reacquire")
 
 func lost_target() -> void:
 	reset()
@@ -100,10 +102,10 @@ func lost_target() -> void:
 	s.tick(0.2)
 	next.pos=Vector2(1300,1600)
 	s.tick(0.1)
-	check(enemy.hp<1 and next.hp==1,"a closer opponent cannot cause mid-aim jitter")
-	var previous: float=enemy.hp
+	check(bow.get("released_end",Vector2.ZERO)==enemy.pos,"a closer opponent cannot cause mid-aim jitter")
+	var previous: float=bow.get("released_at",-1.0)
 	s.tick(1.65)
-	check(enemy.hp==previous and next.hp<1,"an automatic attack reconsiders targets before the next aim")
+	check(bow.get("released_at",-1.0)>previous and bow.released_end==next.pos,"an automatic attack reconsiders targets before the next aim")
 	reset()
 	bow=spawn("archer",1000,true)
 	enemy=spawn("scout",1450)
@@ -111,9 +113,9 @@ func lost_target() -> void:
 	s.tick(0.2)
 	enemy.pos=Vector2(1800,1600)
 	s.tick(0.2)
-	check(next.hp==1 and enemy.hp==1,"losing range requires fresh aim")
+	check(not bow.has("released_at"),"losing range requires fresh aim")
 	s.tick(0.1)
-	check(next.hp<1 and enemy.hp==1,"enemy archers also reacquire")
+	check(bow.get("released_end",Vector2.ZERO)==next.pos,"enemy archers also reacquire")
 
 func siege() -> void:
 	reset()
@@ -172,13 +174,18 @@ func compatibility() -> void:
 	spawn("spearman",1000)
 	enemy=spawn("scout",1030,true)
 	s.tick(STEP)
-	check(enemy.hp<1,"no extra delay applied to melee")
+	check(enemy.hp==1,"a melee swing needs its own wind-up")
+	s.tick(0.27)
+	check(enemy.hp<1,"spear connects after wind-up")
 
 func _initialize() -> void:
 	cadence("archer",1.625)
 	cadence("crossbowman",2.125)
 	cadence("handcannoneer",2.125)
 	cadence("mangonel",6.875)
+	cadence("galley",1.5,0.125)
+	cadence("hulk",4.125,0.75)
+	cadence("carrack",5.625,0.5)
 	interrupt()
 	lost_target()
 	siege()

@@ -28,10 +28,13 @@ def read(folder, names):
         civ = {"knight":"en", "crossbowman":"ab", "villager":"ab", "scout":"ab", "culverin":"ab"}.get(key, default)
         r = next(u for u in rows if u["id"] == row_id and civ in u["civs"])
         weapon = next((w for w in r["weapons"] if w["type"] != "fire"), {})
+        durations = weapon.get("durations", {})
         result[key] = dict(source=row_id, civ=civ, hp=r["hitpoints"],
             speed=r.get("movement",{}).get("speed",0),
             armor={a["type"]:a["value"] for a in r["armor"]},
             attack=weapon.get("type",""), damage=weapon.get("damage",0),
+            startup=durations.get("aim",0)+durations.get("windup",0),
+            setup=durations.get("setup",0), teardown=durations.get("teardown",0),
             interval=weapon.get("speed",0), reach=weapon.get("range",{}).get("max",0),
             minimum=weapon.get("range",{}).get("min",0),
             capacity=r.get("garrison",{}).get("capacity",0), seconds=r["costs"]["time"])

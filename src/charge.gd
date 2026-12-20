@@ -37,6 +37,8 @@ static func approach(s, u: Dictionary, target: Dictionary) -> bool:
 			return false
 	else:
 		if d<MIN_RUN or d>START or u.cooldown>0 or s.elapsed<u.get("charge_ready",0.0): return false
+		# Lowering the lance replaces any uncommitted regular attack.
+		u.erase("aim")
 		u.charging=true
 		u.charge_target=target.id
 		u.charge_started=s.elapsed
@@ -87,6 +89,8 @@ static func brace(s, spear: Dictionary, riders: Array) -> Dictionary:
 		return {}
 	var facing: Vector2=spear.pos.direction_to(rider.pos)
 	if not spear.get("braced",false) or spear.brace_direction.dot(facing)<0.5:
+		# Raising the spear takes priority over a swing at another unit.
+		spear.erase("aim")
 		spear.brace_at=s.elapsed+BRACE_SETUP
 		spear.brace_direction=facing
 		spear.braced=true

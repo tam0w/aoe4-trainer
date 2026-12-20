@@ -16,7 +16,7 @@ static func _order(s, u: Dictionary, goal: Vector2, duration: float) -> void:
 static func move(s, u: Dictionary, dt: float) -> void:
 	u.engage_at=s.elapsed
 	var speed: float=u.get("speed",s.pace(u.kind))
-	s.terrain.move(u,u.micro_goal,speed*dt)
+	s.move_unit(u,u.micro_goal,speed*dt)
 
 static func _threat(s, u: Dictionary, melee_only: bool) -> Dictionary:
 	var best: float=0.7*s.weapon_range(u.kind) if melee_only else 5*Stats.TILE

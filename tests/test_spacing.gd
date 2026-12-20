@@ -168,7 +168,47 @@ func reform() -> void:
 	s.command("toggle_formation_spread")
 	check(ids.all(func(id):return s.units[id].mode=="focus" and s.units[id].target==victim),"hotkey keeps a direct target")
 
+func mixed_march() -> void:
+	var s=world()
+	var horse: int=s._spawn("horseman",Vector2(800,1500))
+	var ram: int=s._spawn("ram",Vector2(800,1554))
+	var remote: int=s._spawn("horseman",Vector2(800,2600))
+	s.select([horse,ram,remote])
+	s.order(Vector2(2900,1750))
+	s.tick(1)
+	var rider: Dictionary=s.units[horse]
+	var engine: Dictionary=s.units[ram]
+	check(absf(rider.pos.distance_to(Vector2(800,1500))-s.pace("ram"))<1.0,"screen matches the ram")
+	check(s.units[remote].pos.distance_to(Vector2(800,2600))>220,"distant troops close at their own speed")
+	s.select([horse])
+	s.order(Vector2(3600,1500),-1,true)
+	check(rider.march==engine.march,"queued breakaway waits for the current leg")
+	s.order(Vector2(3200,1500))
+	var start: Vector2=rider.pos
+	s.tick(0.5)
+	check(rider.pos.distance_to(start)>115,"detached cavalry resumes full speed")
+	s.select([horse,ram])
+	s.order(Vector2(2800,1600))
+	s.tick(0.2)
+	s.Combat._kill(s,engine)
+	start=rider.pos
+	s.tick(0.5)
+	check(rider.pos.distance_to(start)>115,"loss of slowest member releases escort")
+	s=world()
+	horse=s._spawn("knight",Vector2(800,1500))
+	ram=s._spawn("ram",Vector2(800,1554))
+	s.select([horse,ram])
+	s.order(Vector2(900,1527))
+	s.order(Vector2(2100,1527),-1,true)
+	s.tick(2)
+	check(absf(s.units[horse].pos.x-s.units[ram].pos.x)<5,"queued formation remains together")
+	s.select([ram])
+	s.command("squad_order_stop")
+	s.tick(0.5)
+	check(s.units[horse].pos.x-s.units[ram].pos.x>95,"stopping siege frees remaining riders")
+
 func _init() -> void:
+	mixed_march()
 	formations()
 	coast()
 	crossing()

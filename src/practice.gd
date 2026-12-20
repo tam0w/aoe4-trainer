@@ -4,6 +4,9 @@ extends RefCounted
 const WorkerOrders = preload("res://src/worker_orders.gd")
 const Support = preload("res://src/field_support.gd")
 const Combat = preload("res://src/field_combat.gd")
+const SiegeTiming = preload("res://src/siege_timing.gd")
+const Projectiles = preload("res://src/projectiles.gd")
+var projectiles: Array = []
 const Volley = preload("res://src/volley.gd")
 const Spacing = preload("res://src/spacing.gd")
 var volleys: Array = []
@@ -252,6 +255,7 @@ func setup(index: int, seed_value: int, live := false, design := {}) -> void:
 	_rng.seed = seed_value
 	units.clear()
 	volleys.clear()
+	projectiles.clear()
 	impacts.clear()
 	selected = []
 	recalled_group = -1
@@ -1042,7 +1046,10 @@ func order(pos: Vector2, id := -1, shift := false) -> void:
 		var offset := _offset(i,ids.size())
 		var target := (pos+offset).clamp(Vector2.ZERO,Vector2(4200,4200))
 		target=formation_targets.get(u.id,target)
-		_direct(u,mode,target,id,shift)
+		var march:=0
+		if lethal and ids.size()>1 and mode in ["move","attack","patrol"] and (u.kind in Spec.LAND_ARMY or u.kind in Spec.SIEGE or u.kind=="monk"):
+			march=_orders
+		_direct(u,mode,target,id,shift,march)
 	if action_observer.is_valid(): action_observer.call(self,mode,ids)
 	var g: Dictionary = _current_goal()
 	if g.type not in ["move","reach"]: return
@@ -1092,14 +1099,14 @@ func _offset(i:int,count:int) -> Vector2:
 	var unit := 65 if formation=="spread" else 39
 	return Vector2((i%width)-(row_size-1)*0.5,floorf(float(i)/width)-(ceilf(float(count)/width)-1)*0.5)*unit
 
-func _direct(u: Dictionary, mode: String, pos: Vector2, enemy_id: int, queued: bool) -> void:
+func _direct(u: Dictionary, mode: String, pos: Vector2, enemy_id: int, queued: bool, march:=0) -> void:
 	var resuming: bool = u.has("resume_job") and mode not in ["seeking","returning"]
 	if queued and resuming:
 		# A command queued during a shelter trip runs on return to work.
 		u.resume_job.path.append([mode,pos,enemy_id])
 		return
 	if queued and u.mode not in ["idle","hold"]:
-		u.path.append([mode,pos,enemy_id,Vector2(elapsed,u.get("last_selected_at",-1.0))])
+		u.path.append([mode,pos,enemy_id,Vector2(elapsed,u.get("last_selected_at",-1.0)),march])
 		return
 	# Keep the previous order when the ship is full or the shore unreachable.
 	if mode=="boarding" and not Transport.begin_boarding(self,u,enemy_id): return
@@ -1107,6 +1114,9 @@ func _direct(u: Dictionary, mode: String, pos: Vector2, enemy_id: int, queued: b
 	if u.kind=="villager" and not WorkerOrders.begin(self,u,mode,enemy_id): return
 	if resuming: safety.override_order(u)
 	if not queued: u.path.clear()
+	u.erase("march")
+	u.erase("march_speed")
+	if march>0: u.march=march
 	if mode in ["boarding","unloading"]: return
 	# Gathering routes stand in for the economy. Keep the load when a
 	# worker is interrupted or moved until it reaches a drop-off point.
@@ -1131,7 +1141,7 @@ func _arrive(u: Dictionary) -> void:
 				continue
 			safety.reserve(self,u,next[2])
 			return
-		_direct(u,next[0],next[1],next[2],true)
+		_direct(u,next[0],next[1],next[2],true,next[4] if next.size()>4 else 0)
 		if next.size()>3 and next[0] in ["attack","focus"]: u.attack_input=next[3]
 		if u.mode=="idle" and next[0] in ["boarding","unloading","farm","deposit"]: continue
 		return
@@ -1281,10 +1291,16 @@ func _spar(u: Dictionary, dt: float) -> bool:
 		u.cooldown = 1.45 if historic else float(profile.interval)+(u.cooldown if u.cooldown>=-dt-0.0001 else 0.0)
 	return true
 
+func move_unit(u: Dictionary, dest: Vector2, distance: float) -> bool:
+	if u.has("emplacement") and not SiegeTiming.mobile(self,u): return false
+	return terrain.move(u,dest,distance)
+
 func _simulate(dt: float) -> void:
 	if blocked(): blocked_seconds += dt
 	if match_run: match_run.advance(self,dt)
-	if lethal: Combat.prepare(self,dt)
+	if lethal:
+		Spacing.march_speeds(self)
+		Combat.prepare(self,dt)
 	for i in units.size():
 		var u: Dictionary = units[i]
 		if u.mode=="aboard": continue
@@ -1318,9 +1334,10 @@ func _simulate(dt: float) -> void:
 		if u.get("engaging",false): continue
 		if u.enemy or u.mode in ["idle","hold"]: continue
 		if u.mode=="patrol" and elapsed<u.get("gather_until",0.0): continue
-		if terrain.move(u,u.dest,pace(u.kind)*dt): _arrive(u)
+		if move_unit(u,u.dest,u.get("march_speed",pace(u.kind))*dt): _arrive(u)
 	if lethal: preload("res://src/separation.gd").resolve(self,dt)
 	Transport.tick(self,dt)
+	if not projectiles.is_empty(): Projectiles.resolve(self)
 	if lethal and (not volleys.is_empty() or not impacts.is_empty()): Volley.resolve(self)
 	if match_run:
 		match_run.update(self,dt)

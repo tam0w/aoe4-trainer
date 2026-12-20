@@ -18,4 +18,10 @@ Run `.tools/godot --headless -s tests/test_spacing.gd`. The fixtures cover rank 
 
 ## Limits
 
-This is a soft collision model. Crowded troops can still overlap briefly, especially while landing or crossing narrow terrain. A region too small to fit the formation compresses the surplus positions inside the correct region. The pathfinder uses unit centers, so a narrow strip of land can still carry a large siege engine. Formations do not synchronize marching speeds across different unit types. Practice combat retains its original movement for existing timed exercises.
+This is a soft collision model. Crowded troops can still overlap briefly, especially while landing or crossing narrow terrain. A region too small to fit the formation compresses the surplus positions inside the correct region. The pathfinder uses unit centers, so a narrow strip of land can still carry a large siege engine. Mixed ground formations share a local marching speed. Practice combat retains its original movement for existing timed exercises.
+
+## Mixed marches
+
+[Player reports](https://www.reddit.com/r/aoe4/comments/txnff2/) describe nearby units marching at the slowest member's pace. [Patch 11009](https://www.ageofempires.com/news/age-of-empires-iv-patch-11009) documents siege formation catch-up. The trainer caps a shared ground move, patrol or attack-move at the slowest nearby member's pace. This applies to land soldiers, monks and siege. Separate orders, death or stopping a slow member release the others. Shift orders retain the pace of the active leg until the next one starts. Pursuit and direct attacks use individual speed.
+
+Five tiles from a local group leader is an estimated grouping distance. A water gap prevents grouping. There is no extra catch-up speed. A ram preparing a committed strike holds its ground during local collision resolution, so neighbors cannot push a ram out of reach mid-swing. Formation behavior still needs comparison with the retail game in crowded spaces.

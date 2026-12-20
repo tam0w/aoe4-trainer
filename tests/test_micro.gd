@@ -147,6 +147,8 @@ func precision() -> void:
 	s.tick(0.2)
 	check(state().time<0,"a focus command alone does not count as contact")
 	s.tick(0.1)
+	check(s.projectiles.size()==1 and state().time<0,"manual credit waits for impact")
+	s.tick(0.2)
 	check(s.match_run.done==1 and is_equal_approx(state().time,0.2) and is_equal_approx(state().selected,0.1),"credit follows the order that landed and the selection that preceded it")
 	start(units,kill)
 	s.tick(0.5)

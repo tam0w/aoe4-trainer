@@ -107,9 +107,13 @@ static func _strike(s, u: Dictionary, target: Dictionary, count: int, direct: bo
 	var damage:=Stats.damage(u.kind,_profile(target),attack+s.infantry_bonus(u)+Charge.impact(s,u,target),armor)
 	if profile.attack=="melee" and target.kind in Spec.BUILDINGS:
 		damage=maxi(1,10-int(Stats.DATA[_profile(target)].armor.get("fire",0)))
-	_hit(s,u,target,damage*count,direct)
+	if s.windup and u.kind in Tactics.RANGED:
+		s.Projectiles.launch(s,u,target,damage*count,direct)
+	else:
+		_hit(s,u,target,damage*count,direct)
 
 static func _fire(s, u: Dictionary, target: Dictionary, dt: float) -> void:
+	if not s.SiegeTiming.deploy(s,u): return
 	if not AttackTiming.ready(s,u,target.id,dt): return
 	var profile: Dictionary=Stats.DATA[u.kind]
 	var direct: bool=u.mode=="focus" and u.target==target.id
@@ -139,10 +143,11 @@ static func fire_ground(s, u: Dictionary, dt: float) -> void:
 		return
 	var reach: float=s.weapon_range(u.kind)
 	if distance>reach:
-		if s.terrain.move(u,u.dest,s.pace(u.kind)*dt) and u.pos.distance_to(u.dest)>reach:
+		if s.move_unit(u,u.dest,s.pace(u.kind)*dt) and u.pos.distance_to(u.dest)>reach:
 			s._note("No route into range")
 			s._arrive(u)
 		return
+	if not s.SiegeTiming.deploy(s,u): return
 	if not AttackTiming.ready(s,u,-1,dt): return
 	s.Volley.ground(s,u,u.dest)
 	u.cooldown=Stats.DATA.mangonel.interval+(u.cooldown if u.cooldown>=-dt-0.0001 else 0.0)
@@ -157,7 +162,7 @@ static func awaiting_target(s, u: Dictionary, dt: float) -> bool:
 	var profile: Dictionary=Stats.DATA[u.kind]
 	if profile.damage==0 or u.kind=="ram": return false
 	if u.pos.distance_to(v.pos)>s.weapon_range(u.kind):
-		s.terrain.move(u,v.pos,s.pace(u.kind)*dt)
+		s.move_unit(u,v.pos,s.pace(u.kind)*dt)
 	return true
 
 # A thin channel can be narrower than a spear's reach. Land troops
@@ -184,13 +189,13 @@ static func _target(s, u: Dictionary, reach: float, minimum: float) -> Dictionar
 		if _available(s,victim): return victim
 	# Stay on the same opponent during reload while it is still in
 	# range. Always reconsider priorities before the next attack.
-	var reloading: bool=u.cooldown>(AttackTiming.AIM if s.windup and u.kind in AttackTiming.WEAPONS else 0.0)
+	var reloading: bool=u.cooldown>AttackTiming.startup(s,u,u.get("opponent",-1))
 	var clusters: bool=u.enemy and u.get("aim_clusters",false) and not reloading
 	if (reloading or AttackTiming.aiming(s,u)) and u.has("opponent"):
 		var previous: Dictionary=s.units[u.opponent]
 		if _available(s,previous):
 			var distance: float=u.pos.distance_to(previous.pos)
-			if distance>=minimum and distance<=reach: return previous
+			if distance>=minimum and distance<=AttackTiming.pursuit_reach(s,u,previous,reach): return previous
 	var best:=INF
 	var chosen: Dictionary={}
 	var raid: bool=u.has("raid_target")
@@ -271,7 +276,7 @@ static func _hostile_worker(s, u: Dictionary, dt: float) -> void:
 		u.erase("shelter_id")
 		u.dest=u.work_origin
 		u.mode="idle"
-	if u.pos!=u.dest: s.terrain.move(u,u.dest,s.pace(u.kind)*dt)
+	if u.pos!=u.dest: s.move_unit(u,u.dest,s.pace(u.kind)*dt)
 	if u.has("shelter_id") and u.pos.distance_to(u.dest)<10:
 		var b: Dictionary=s.units[u.shelter_id]
 		b.sheltered_count=b.get("sheltered_count",0)+1
@@ -303,12 +308,13 @@ static func step(s, u: Dictionary, dt: float) -> bool:
 	if not target.is_empty():
 		u.engage_at=s.elapsed
 		var dist: float=target.pos.distance_to(u.pos)
-		if stats.attack=="melee" and target.kind in Spec.BUILDINGS: reach=Stats.TILE*1.25
+		if stats.attack=="melee" and target.kind in Spec.BUILDINGS: reach=Stats.TILE*(1.0 if u.kind=="villager" else 1.25)
+		reach=AttackTiming.pursuit_reach(s,u,target,reach)
 		if dist<=reach and not blocked_melee(s,u,target):
 			if dist>=minimum: _fire(s,u,target,dt)
 		else:
 			if u.has("raid_target") and not u.has("pursuit_origin"): u.pursuit_origin=u.pos
-			var reached: bool=s.terrain.move(u,target.pos,speed*dt)
+			var reached: bool=s.move_unit(u,target.pos,speed*dt)
 			if reached and u.mode=="focus" and (u.pos.distance_to(target.pos)>reach or blocked_melee(s,u,target)):
 				s._arrive(u)
 		return true
@@ -318,10 +324,10 @@ static func step(s, u: Dictionary, dt: float) -> bool:
 		return true
 	if u.has("raid_target"):
 		if u.pos.distance_to(u.waypoint)<12: u.waypoint=u.raid_target
-		s.terrain.move(u,u.waypoint,speed*dt)
+		s.move_unit(u,u.waypoint,speed*dt)
 		return true
 	if u.mode=="idle" and u.pos!=u.dest:
-		s.terrain.move(u,u.dest,speed*dt)
+		s.move_unit(u,u.dest,speed*dt)
 		return true
 	return false
 
@@ -369,7 +375,10 @@ static func building(s, u: Dictionary) -> void:
 	if volley:
 		total+=crew*maxi(1,6+attack-armor)
 		u.crew_ready=s.elapsed+(2.5 if keep else (3.875 if u.kind=="outpost" else 1.875))
-		target.garrison_hit_by=u.id
+	if s.windup:
+		s.Projectiles.launch(s,u,target,total,u.target==target.id,volley)
+		return
+	if volley: target.garrison_hit_by=u.id
 	u.shot_at=s.elapsed
 	u.shot_end=target.pos
 	_hit(s,u,target,total,u.target==target.id)

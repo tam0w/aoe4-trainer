@@ -342,18 +342,28 @@ func _draw() -> void:
 		if u.hp>0 and sim.Combat.AttackTiming.aiming(sim,u):
 			var fraction: float=sim.Combat.AttackTiming.progress(sim,u)
 			draw_arc(_world*u.pos,21*zoom,-PI/2,TAU*fraction-PI/2,24,FOE if u.enemy else GOLD,2*zoom,true)
+		if u.hp>0 and u.has("emplacement") and sim.SiegeTiming.phase(sim,u):
+			var progress: float=sim.SiegeTiming.progress(sim,u)
+			draw_arc(_world*u.pos,25*zoom,-PI/2,TAU*progress-PI/2,24,FOE if u.enemy else GOLD,2*zoom,true)
+		if sim.windup: continue
 		var foot: bool=u.has("released_at")
 		var at: float=u.released_at if foot else u.get("shot_at",-1.0)
 		if at+0.24<=sim.elapsed: continue
 		var from: Vector2=u.get("release_origin",u.pos) if foot else u.pos
-		var start: Vector2 = _world*from - Vector2(0,27 if foot else (86 if u.kind=="outpost" else 115))*zoom
-		var target: Vector2 = _world*(u.released_end if foot else u.shot_end) - Vector2(0,25)*zoom
-		var t := clampf((sim.elapsed-at)/0.24,0,1)
-		var head := start.lerp(target,t)-Vector2(0,30*zoom*sin(PI*t))
-		var tail := start.lerp(target,maxf(t-0.12,0))-Vector2(0,30*zoom*sin(PI*maxf(t-0.12,0)))
-		draw_line(tail,head,INK,4*zoom,true)
-		draw_line(tail,head,IVORY,1.6*zoom,true)
-		draw_circle(head,2.5*zoom,FOE if u.enemy else GOLD)
+		_draw_shot(u,from,u.released_end if foot else u.shot_end,(sim.elapsed-at)/0.24,foot)
+	for shot in sim.projectiles:
+		var shooter: Dictionary=sim.units[shot.source]
+		var fraction: float=(sim.elapsed-shot.start)/(shot.end-shot.start)
+		_draw_shot(shooter,shot.origin,sim.units[shot.target].pos,fraction,shooter.kind in sim.Combat.Tactics.RANGED)
+
+func _draw_shot(u: Dictionary, from: Vector2, endpoint: Vector2, t: float, foot: bool) -> void:
+	var start: Vector2 = _world*from - Vector2(0,27 if foot else (86 if u.kind=="outpost" else 115))*zoom
+	var target: Vector2 = _world*endpoint - Vector2(0,25)*zoom
+	var head := start.lerp(target,t)-Vector2(0,30*zoom*sin(PI*t))
+	var tail := start.lerp(target,maxf(t-0.12,0))-Vector2(0,30*zoom*sin(PI*maxf(t-0.12,0)))
+	draw_line(tail,head,INK,4*zoom,true)
+	draw_line(tail,head,IVORY,1.6*zoom,true)
+	draw_circle(head,2.5*zoom,FOE if u.enemy else GOLD)
 
 func _siege_shots() -> void:
 	for shot in sim.volleys:

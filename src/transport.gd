@@ -170,8 +170,8 @@ static func tick(s,dt: float) -> void:
 			if ship.hp<=0 or ship.mode!="loading" or u.dest!=ship.beach:
 				s._arrive(u)
 				continue
-			s.terrain.move(u,u.dest,s.pace(u.kind)*dt)
-			if u.pos==u.dest and ship.pos==ship.dest: _embark(s,u,ship)
+			if s.move_unit(u,u.dest,s.pace(u.kind)*dt) and u.pos==u.dest and ship.pos==ship.dest:
+				_embark(s,u,ship)
 		if u.mode=="aboard":
 			u.pos=s.units[u.carrier].pos
 			u.dest=u.pos

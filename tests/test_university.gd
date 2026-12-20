@@ -103,6 +103,8 @@ func effects() -> void:
 	var enemy: Dictionary=s.units[s._spawn("knight",Vector2(2940,1700),true)]
 	check(s.max_health(enemy)==230,"opponent unaffected")
 	s.tick(0.1)
+	check(enemy.hp==1 and infantry.hp==1,"upgraded units still need to finish their swings")
+	s.tick(0.5)
 	check(is_equal_approx(enemy.hp,1.0-29.0/230.0),"tactics applies before counter bonus and armor")
 	check(is_equal_approx(infantry.hp,1.0-24.0/127.0),"live damage uses upgraded health")
 	var monk: Dictionary=s.units[s._spawn("monk",Vector2(1840,1700))]

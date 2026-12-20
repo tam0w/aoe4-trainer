@@ -4,6 +4,35 @@ extends RefCounted
 const Separation = preload("res://src/separation.gd")
 const Spec = preload("res://src/scenario_spec.gd")
 
+# Units sharing a movement leg travel together. A separate order should
+# immediately free the cavalry, and a distant force cannot slow this one.
+const JOIN_RADIUS := 5.0 * preload("res://src/combat_stats.gd").TILE
+
+static func march_speeds(s) -> void:
+	var groups: Dictionary={}
+	for u in s.units:
+		if not u.has("march"): continue
+		u.erase("march_speed")
+		if u.hp<=0 or u.mode not in ["move","attack","patrol"] or u.get("withdrawn",false):
+			u.erase("march")
+			continue
+		var id: int=u.march
+		if not groups.has(id): groups[id]=[]
+		var members: Array=groups[id]
+		var speed: float=s.pace(u.kind)
+		var found:=false
+		for group in members:
+			if group.origin.distance_squared_to(u.pos)>JOIN_RADIUS*JOIN_RADIUS: continue
+			if s.terrain.mixed and not s.terrain.can_step(group.origin,u.pos): continue
+			group.speed=minf(group.speed,speed)
+			group.units.append(u)
+			found=true
+			break
+		if not found: members.append({"origin":u.pos,"speed":speed,"units":[u]})
+	for members in groups.values():
+		for group in members:
+			for unit in group.units: unit.march_speed=group.speed
+
 static func targets(s, ids: Array, point: Vector2, shift: bool) -> Dictionary:
 	var result := {}
 	var groups := []
