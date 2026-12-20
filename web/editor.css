@@ -1,0 +1,37 @@
+#scenario-editor { --edge:#30424a; --accent:#efbf73; --soft:#aec1c5; position:fixed; inset:0; z-index:1000; background:#0d181e; color:#f6f4e9; display:grid; grid-template-rows:auto 1fr auto; font:550 clamp(13px,1vw,18px)/1.45 Manrope,sans-serif; padding:0 2vw; text-align:left; overflow:auto }
+#scenario-editor * { box-sizing:border-box; font:inherit; color:inherit }
+#scenario-editor :is(header,footer,.bar){ display:flex; align-items:center; gap:.6em; flex-wrap:wrap }
+#scenario-editor header { padding:1em 0; border-bottom:1px solid var(--edge) }
+#scenario-editor header input { flex:1; min-width:12em; background:none; border:0; border-radius:0; font:normal 1.55em Georgia,serif; padding:.15em .45em }
+#scenario-editor footer { padding:.85em 0; border-top:1px solid var(--edge); min-height:4.1em }
+#scenario-editor :is(button,select,input,textarea){ padding:.48em .66em; border:1px solid #425760; border-radius:4px; background:#15252d; min-width:0 }
+#scenario-editor :is(button,select) { cursor:pointer }
+#scenario-editor :is(button,select):hover,#scenario-editor :focus-visible{ border-color:var(--accent); outline:1px solid var(--accent) }
+#scenario-editor button.primary { background:var(--accent); color:#10191e; font-weight:750; padding-inline:1.25em }
+#scenario-editor button:disabled { opacity:.45; cursor:default }
+#scenario-editor .body { display:grid; grid-template-columns: minmax(195px,21%) 1fr minmax(282px,26%); gap:1.35em; min-height:395px; overflow:hidden }
+#scenario-editor .inspect,#scenario-editor nav{ overflow:auto; padding-right:.5em; scrollbar-width:thin; scrollbar-color:#556d78 transparent }
+#scenario-editor h2 { font:1.35em Georgia,serif; color:var(--accent); margin:1em 0 .55em }
+#scenario-editor nav button { background:none; border:0; text-align:left; display:block; width:100%; margin:2px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:.55em .7em; border-radius:0 }
+#scenario-editor nav .active { background:#27373c; box-shadow:inset 3px 0 var(--accent); color:var(--accent) }
+#scenario-editor nav button:hover { background:#1b2c32; outline:none }
+#scenario-editor nav .new { color:var(--accent) }
+#scenario-editor .map { display:flex; flex-direction:column; padding:1em 0; gap:.72em; min-width:0 }
+#scenario-editor .surface { flex:1; position:relative; background:#172c2d; overflow:hidden }
+#scenario-editor canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; display:block; outline:0 }
+#scenario-editor :is(small,p,footer,.bar label){ color:var(--soft) }
+#scenario-editor .form { display:grid; grid-template-columns:1fr 1fr; gap:.75em }
+#scenario-editor .form label{ display:grid; gap:.35em; font-size:.96em; min-width:0 }
+#scenario-editor .form :is(input,textarea,select){ width:100%; color:white; line-height:1.55 }
+#scenario-editor .wide{ grid-column:1/-1 }
+#scenario-editor .bar { margin:.6em 0 }
+#scenario-editor :is(.focus-map,.reorder){ min-width:2em; padding:.2em .42em; font-size:1.2em }
+#scenario-editor .map .bar{ gap:.5em }
+#scenario-editor .inspect>.bar{ border-top:1px solid var(--edge); padding-top:.85em; gap:.45em }
+#scenario-editor button:disabled:hover { outline:none; border-color:#425760 }
+#scenario-editor .spacer { flex:1 }
+#scenario-editor .arm,#scenario-editor [role=alert] { color:var(--accent) }
+#scenario-editor .danger { color:#f8ae90 }
+#scenario-editor textarea {resize:vertical; min-height:5em}
+#scenario-editor [hidden]{ display:none }
+@media(max-width:920px){#scenario-editor .body{grid-template-columns:170px 1fr 240px;gap:.6em}#scenario-editor{padding:0 8px} }

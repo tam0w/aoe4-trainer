@@ -1,0 +1,54 @@
+<div id="status">
+  <main id="early">
+    <div class="setup-art">
+      <div class="setup-brand">
+        <img src="index.icon.png" width="40" height="40" alt="">
+        tam0w’s AoE4 practice
+      </div>
+      <div class="setup-load" id="setup-load">
+        <div><span id="phase" role="status">Loading game…</span><span id="percent"></span></div>
+        <progress id="status-progress" aria-label="Game download"></progress>
+      </div>
+    </div>
+
+    <section class="setup-controls" aria-labelledby="setup-title">
+      <h1 id="setup-title">Set up your controls</h1>
+      <div class="setup-file">
+        <input type="file" accept=".rkp,.lua" id="rkp" multiple hidden>
+        <input type="file" id="game-dir" webkitdirectory multiple hidden>
+        <div id="file-status" role="status">No files selected</div>
+        <button type="button" id="drop" aria-describedby="filehint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M3 10h18"/></svg>
+          <span>
+            <span id="filename">Choose AoE IV folder</span>
+            <span id="filehint">Documents → My Games → Age of Empires IV</span>
+          </span>
+        </button>
+        <div class="file-actions">
+          <button type="button" id="manual">Choose .rkp or .lua files</button>
+          <button type="button" id="remove" hidden>Clear files</button>
+        </div>
+        <label class="file-pick" hidden>Hotkeys<select id="profile-choice"></select></label>
+        <label class="file-pick" hidden>Settings<select id="config-choice"></select></label>
+        <div id="changes" role="status" hidden></div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+
+      <label class="setup-toggle">
+        Edge scrolling
+        <input type="checkbox" role="switch" id="edge" checked>
+      </label>
+      <label class="setup-toggle">
+        One control group per unit
+        <input type="checkbox" role="switch" id="exclusive">
+      </label>
+      <label class="setup-drill">
+        First drill
+        <select id="drill"></select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button type="button" id="continue">Continue without importing</button>
+    </section>
+  </main>
+  <div id="status-notice" role="alert"></div>
+</div>

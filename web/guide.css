@@ -1,0 +1,8 @@
+#scenario-editor .guide {border-top:1px solid var(--edge);min-width:0;margin-top:.4em}
+#scenario-editor .guide .step-fields {display:grid;gap:.65em;padding:.4em 0;grid-template-columns:minmax(0,1fr)}
+#scenario-editor .guide .step-line {border-top:1px solid var(--edge)}
+#scenario-editor .guide .step-title, #scenario-editor .guide .add-step {display:block;width:100%;text-align:left;border:0;background:none;padding:.72em .15em;overflow-wrap:anywhere}
+#scenario-editor .guide :is(.step-title[aria-expanded=true],.add-step), #scenario-editor select.insert-key {color:var(--accent)}
+#scenario-editor .form select.insert-key {background:#0d181e;border:0;padding:.1em .1em}
+#scenario-editor .form select.insert-key option {color:#f6f4e9}
+#scenario-editor .step-fields .bar {margin:0}

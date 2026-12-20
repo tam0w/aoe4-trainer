@@ -1,0 +1,218 @@
+/* A lightweight setup screen over Godot's canvas. */
+@font-face {
+    font-family: Manrope;
+    src: url("manrope.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+body, #status { background: #0d181e; color: #f6f4e9 }
+#status {
+    --gold: #efbf73;
+    --line: #324750;
+    --muted: #b2c3ca;
+    --mint: #82d5bf;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    box-sizing: border-box;
+    visibility: visible;
+    display: flex;
+    padding: 24px;
+    overflow: auto;
+    align-items: stretch;
+    justify-content: flex-start;
+    font: 550 clamp(15px, min(1.14vw, 1.95vh), 22px)/1.45 Manrope, system-ui, sans-serif;
+    background: #0d181e;
+    color-scheme: dark;
+    touch-action: pan-y;
+}
+#status [hidden] { display: none !important }
+#status:has(#status-notice:not(:empty)) #early { display: none }
+#status-notice { margin: auto; max-width: 42em; overflow-wrap: anywhere }
+
+#early {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 49fr) minmax(425px, 51fr);
+    width: min(100%, 90vw, 98em);
+    min-height: min(75vh, 46em);
+    flex: none;
+    margin: auto;
+}
+#early svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    width: 1.25em;
+    height: 1.25em;
+}
+#early button, #early input, #early select {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-radius: 6px;
+    margin: 0;
+}
+#early :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+#early .setup-art {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.7em;
+    padding: clamp(24px, 3.2vw, 52px);
+    background:
+        linear-gradient(to top, #07151dfc 0%, #07151dd9 17%, transparent 52%),
+        #233942 url("setup.webp") 76% center / cover no-repeat;
+}
+#early .setup-brand {
+    display: flex;
+    align-items: center;
+    gap: .4em;
+    font: 400 clamp(22px, 1.94vw, 40px)/1.15 var(--serif);
+}
+#early .setup-brand img { width: 1.52em; height: 1.52em }
+#early .setup-load > div {
+    display: flex;
+    justify-content: space-between;
+    font-size: .9em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: .7em;
+}
+#percent { color: var(--gold) }
+#status-progress {
+    display: block;
+    position: static;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border: 0;
+    border-radius: 4px;
+    background: #fff3;
+    overflow: hidden;
+}
+#status-progress::-webkit-progress-bar { background: transparent }
+#status-progress::-webkit-progress-value { background: var(--gold) }
+#status-progress::-moz-progress-bar { background: var(--gold) }
+
+#early .setup-controls {
+    padding: 1.5em 0 1.5em clamp(36px, 5vw, 132px);
+    align-self: center;
+    min-width: 0;
+}
+#early h1 { margin: 0 0 .85em; font: 400 2.12em/1.2 var(--serif) }
+#early .setup-file { position: relative; margin-bottom: 1em }
+#file-status { margin-bottom:.55em; color:var(--muted); font-size:.96em; overflow-wrap:anywhere }
+#early .setup-file:has(#remove:not([hidden])) #file-status { color:var(--mint) }
+#early #drop {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: center;
+    gap: 1.1em;
+    text-align: left;
+    padding: 1em;
+    border: 1px dashed #64828e;
+    background: #0f1e25;
+}
+#early #drop > * { pointer-events: none }
+#early #drop svg { color: var(--gold); width: 1.6em; height: 1.6em }
+#early #drop > span { min-width: 0 }
+#filename, #filehint { display: block }
+#filename { font-weight: 650 }
+#filehint { margin-top: .25em; color: var(--muted); font-size: .88em }
+#early #drop:is(:hover,.dragging,:focus-visible) { border-color: var(--gold); background: #1b3038 }
+#early .file-actions { display:flex; align-items:center; justify-content:space-between; margin-top:.45em }
+#early .file-actions button { color:var(--gold); font-size:.92em; padding:.35em 0 }
+#early .file-actions button:hover { text-decoration:underline }
+#early #remove { color:var(--muted) }
+#early .setup-file:has(#remove:not([hidden])) #drop {
+    float:left;
+    width:auto;
+    gap:.45em;
+    margin-right:1.25em;
+    font-size:.92em;
+    background:none;
+    padding:.35em 0;
+    border:0;
+    color:var(--gold);
+}
+#early #drop:has(#filehint[hidden]) svg { width:1.15em; height:1.15em }
+#early #drop:has(#filehint[hidden]):hover { text-decoration:underline }
+#early .file-pick { display:flex; align-items:center; justify-content:space-between; margin-top:.55em }
+#early .file-pick select { background:#0f1e25; padding:.55em .7em; border:1px solid #425b66; width:69%; text-overflow:ellipsis; font-size:.9em }
+#early #changes { color:var(--mint); font-size:.9em; margin-top:.6em }
+#early #error { color: #ffad96; font-size: .9em; margin: -.2em 0 .6em; overflow-wrap: anywhere }
+
+#early .setup-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75em;
+    min-height: 3.55em;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+}
+#early .setup-toggle input {
+    appearance: none;
+    flex: none;
+    width: 2.65em;
+    height: 1.5em;
+    padding: .19em;
+    box-sizing: border-box;
+    border-radius: 2em;
+    background: #435a64;
+}
+#early .setup-toggle input::before {
+    content: "";
+    display: block;
+    width: 1.12em;
+    height: 1.12em;
+    border-radius: 50%;
+    background: #edf1ef;
+}
+#early .setup-toggle input:checked { background: var(--gold) }
+#early .setup-toggle input:checked::before { transform: translateX(1.15em); background: #14242c }
+#early .setup-toggle:hover input { filter: brightness(1.13) }
+#early .setup-drill { display: block; position: relative; margin: 1em 0 1.3em }
+#early #drill {
+    display: block;
+    width: 100%;
+    margin-top: .55em;
+    appearance: none;
+    padding: .78em 2.55em .78em 1em;
+    background: #0f1e25;
+    border: 1px solid #425b66;
+    text-overflow: ellipsis;
+}
+#early #drill:hover { border-color: var(--gold) }
+#early .setup-drill svg { position: absolute; right: 1em; bottom: .95em; color: var(--muted); pointer-events: none }
+#early #continue {
+    width: 100%;
+    min-height: 3.1em;
+    font-weight: 700;
+    background: var(--gold);
+    color: #101d23;
+}
+#early #continue:hover { background: #ffd28c }
+#early.waiting #continue, #early #continue:disabled { background: #293f49; color: #ccdbe2; cursor: default }
+
+@media (max-height: 830px) {
+    #early .setup-controls { padding-block: .75em }
+    #early h1 { margin-bottom: .6em }
+    #early .setup-toggle { min-height: 3em }
+}
+@media (max-width: 940px) {
+    #status { padding: 14px }
+    #early { grid-template-columns: minmax(0,1fr); max-width: 35em; min-height: 0 }
+    #early .setup-file:has(#remove:not([hidden])) #drop { float:none }
+    #early .setup-art { gap: 1em; padding: 22px; min-height: 8em; background-position: center, 76% 40% }
+    #early .setup-controls { padding: 22px 0 }
+    #early h1 { font-size: 1.7em; margin-bottom: .7em }
+    #early #drop { padding: 1em; gap: .8em }
+    #early .setup-toggle { min-height: 3em }
+    #early .setup-drill { margin: 1em 0 }
+}

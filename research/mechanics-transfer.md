@@ -1,0 +1,31 @@
+# Timing for ranged micro
+
+The previous simulation delivered a hit on the first tick in range. An archer could acquire a target, deal damage and start moving again before a player had time to see an attack. That rewarded retreating too early. Aiming in Live combat now gives both players and opponents a firing window.
+
+## How to practice
+
+Focus a target or attack-move. Wait for release, step away while reloading, then resume firing. If you retreat during aim the shot is canceled. An order aimed at a different opponent or a different ground position requires fresh aim. Repeating the same order preserves aim. An airborne mangonel volley can still land after the engine retreats or dies.
+
+The [official weapon guide](https://support.ageofempires.com/hc/en-us/articles/4418736198292-6-Weapons-Masterclass) explains why the target acquisition period prevents shooting on the move and gives the archer's aim and reload times. The [pinned AoE4 World data](https://github.com/aoe4world/data/blob/4152ba70724e8561c919032e6f0d3c5fbbd26c59/units/all.json) supplies these values for the trainer's reference units. All times are seconds. The interval includes aim, attack, wind-down and reload.
+
+| Unit | Aim | Attack | Wind-down | Reload | Interval | Tiles/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Archer, French III | 0.25 | 0.125 | 0.5 | 0.75 | 1.625 | 1.25 |
+| Crossbowman, Abbasid III | 0.25 | 0.125 | 0 | 1.75 | 2.125 | 1.125 |
+| Handcannoneer, French IV | 0.25 | 0.125 | 0.5 | 1.25 | 2.125 | 1.125 |
+| Mangonel, French III | 0.25 | 0.125 | 2.5 | 4 | 6.875 | 0.75 |
+
+The trainer resolves acquisition on a 30 Hz simulation clock. Its first target check runs at 0.033 s and a ready weapon releases at 0.300 s. Fractions carry forward, keeping sustained fire within one tick of the expected schedule. Reload continues during retreat. Interrupting the final aim requires a new acquisition. This interruption policy is a modeling choice pending frame measurements. The editor's aiming option applies to the four units above. Older files without the option keep their original timing.
+
+## Remaining differences worth measuring
+
+- Foot archers, crossbowmen and handcannoneers still deal damage on release. Their visual projectile does not delay lethal damage. Delayed impact could change overkill, saving wounded units and rapidly switching focus.
+- [Season Nine notes](https://www.ageofempires.com/news/age-of-empires-iv-season-nine-update-preview-12-0-1974/) describe a 0.5-tile blast and 0.75 tiles/s of tracking. Our [volley model](volley.md) fixes the destination on release. The notes leave the tracking duration unclear. Applying full tracking throughout the estimated 8/7-second flight would leave a fleeing crossbowman only about 0.43 tiles of relative travel before impact. The exact timing matters for fair dodge windows. The trainer also omits the mangonel's listed one-second teardown.
+- [Charge and brace](charge.md) use explicit approximations for approach, recovery and stun durations. [Patch 17.1.12388](https://www.ageofempires.com/news/age-of-empires-iv-17-1-12388/) confirms a visible charge cooldown for knights. Measure this timer before retuning recovery. Normal knight swords still deal immediate contact damage while the reference weapon lists a 0.5-second wind-up.
+- Base movement uses 128 world units per tile, giving knights 208 and horsemen 240 units/s before a charge. The editor can override raid speed. No shipped enemy placement used an override in the 38 files audited. Formation separation and pursuit can still change effective group speed.
+
+## Checks
+
+Run `.tools/godot --headless -s tests/test_attack_timing.gd` for acquisition, retargeting, interrupted aim, cooldown carry, queued moves and launched shots. The companion suites cover stats, combat, charges and volleys.
+
+For retail comparison record a custom match at normal speed, using a fixed camera and units with no upgrades. Mark the frame of the attack order, projectile release, first damage, move order and first movement. Compare five uninterrupted shots with orders immediately before and after release. Repeat at short and long range. For mangonels, compare a ground attack with a direct attack against a perpendicular runner. Change the runner's direction after release to isolate tracking. For a knight, compare a close sword strike and a long charge, recording when the cooldown appears and ends. Repeat against a stopped spear and an advancing spear. These are proposed retail checks. No retail footage was measured in this audit.

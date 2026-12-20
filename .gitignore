@@ -1,0 +1,12 @@
+.godot/
+.tools/
+dist/
+*.rkp
+*.lua
+*.pem
+*.key
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
