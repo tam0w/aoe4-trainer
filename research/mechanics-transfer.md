@@ -36,3 +36,13 @@ The pinned table omits projectile speed. As a provisional value, a five-tile sho
 Run `.tools/godot --headless -s tests/test_attack_timing.gd` and `.tools/godot --headless -s tests/test_projectiles.gd` for acquisition, retargeting, interrupted aim, cooldown carry, queued moves and launched shots. The companion suites cover stats, combat, charges and volleys.
 
 For retail comparison record a custom match at normal speed, using a fixed camera and units with no upgrades. Mark the frame of the attack order, projectile release, first damage, move order and first movement. Compare five uninterrupted shots with orders immediately before and after release. Repeat at short and long range. For mangonels, compare a ground attack with a direct attack against a perpendicular runner. Change the runner's direction after release to isolate tracking. For a knight, compare a close sword strike and a long charge, recording when the cooldown appears and ends. Repeat against a stopped spear and an advancing spear. These are proposed retail checks. No retail footage was measured in this audit.
+
+### Recording a reference run
+
+Run `godot --headless -s tools/measure-combat.gd -- dist/combat.csv` after exporting the web build. Choose an unused path. This records 18 isolated encounters. It does not modify the library. The columns give the reference units, their civilizations, initial distance between centers, event, simulation tick, seconds since the order and remaining target HP. Launch and damage can share a tick. The withdrawal order is issued after the release tick completes. A siege engine's first retreat step includes time spent packing.
+
+1. Pick the matching civilization, age and target in an AoE4 custom game. Use normal speed, no upgrades, level ground and a stationary victim. Record build and patch. Buildings have a footprint in the game, so note whether distance was measured to the center or the edge.
+2. Use a fixed camera and capture the input, release cue, health change and first retreat movement. Record the video frame rate. Compare the same intervals on five runs. Separate command latency from wind-up and flight time.
+3. Divide each frame difference by the recording frame rate. Compare the median and range to the simulator's ticks. Flag a mismatch if it changes the correct action or falls consistently outside measurement uncertainty. Keep the clip reference with any correction. A slow-motion replay without a known playback rate cannot establish a timing constant.
+
+The harness measures the simulator only. The trebuchet, for example, currently deals damage on the release tick. That row exposes the missing flight model for comparison.
