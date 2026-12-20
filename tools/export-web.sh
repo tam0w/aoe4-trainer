@@ -40,6 +40,8 @@ import zipfile
 
 site = Path(sys.argv[1])
 html = (site / 'index.html').read_text()
+html = html.replace("<title>tam0w’s AoE4 practice</title>", "<title>aoe4-trainer</title>")
+assert "<title>aoe4-trainer</title>" in html
 assert 'const GODOT_THREADS_ENABLED = false;' in html
 assert 'src="practice.js"' in html and 'href="web-loading.css"' in html
 # Inline the interactive picker before the blocking engine script. Keep
@@ -79,7 +81,7 @@ for path in (b'tests/test_', b'Titus.rkp', b'Dorf.rkp'):
     assert path not in pack, path
 
 files = sorted(site.iterdir())
-archive = site / 'tam0w-AoE4-practice-web.zip'
+archive = site / 'aoe4-trainer-web.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as out:
     for file in files:
         out.write(file, file.name)

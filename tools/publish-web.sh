@@ -13,7 +13,7 @@ python3 - "$tmp" <<'PY'
 from pathlib import Path
 import sys, zipfile
 out=Path(sys.argv[1])
-with zipfile.ZipFile('dist/tam0w-AoE4-practice-web.zip') as z:
+with zipfile.ZipFile('dist/aoe4-trainer-web.zip') as z:
     assert {'index.html','index.pck','index.wasm','index.js','practice.js'} <= set(z.namelist())
     for name in z.namelist():
         assert Path(name).name==name and name.endswith(('.html','.js','.css','.png','.webp','.woff2','.wasm','.pck'))

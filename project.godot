@@ -1,6 +1,7 @@
 config_version=5
 
 [application]
+; Preserve the original user data folder for existing browser profiles. The UI sets the public title.
 config/name="tam0w’s AoE4 practice"
 config/version="0.1.0"
 run/main_scene="res://main.tscn"

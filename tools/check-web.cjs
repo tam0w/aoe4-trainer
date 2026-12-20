@@ -90,7 +90,11 @@ async function startup(browser) {
         await page.locator('#continue').waitFor({state:'visible'});
         await page.locator('#drill option').first().waitFor({state:'attached'});
         console.log('Setup ready (ms)',Date.now()-start);
-        assert.equal(await page.locator('#drill option').count(),32);
+        const choices = await page.locator('#drill option').evaluateAll(rows => rows.map(row => row.value));
+        const scenarios = require('node:fs').readdirSync('scenarios')
+            .filter(name => /^\d+\.json$/.test(name)).map(name => 'live-' + name.slice(0,-5));
+        const guided = Array.from({length:8}, (_,i) => 'guided-' + i);
+        assert.deepEqual(choices.sort(), ['', ...scenarios, ...guided].sort());
         const profile = '.tools/Titus.rkp';
         if (auto) {
             await page.locator('#drill').selectOption('guided-2');

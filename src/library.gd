@@ -149,7 +149,7 @@ func header() -> void:
 	var mid := y+h*0.5
 	var mark := font_pixels(52)
 	draw_texture_rect(MARK,Rect2(x-5,mid-mark*0.5,mark,mark),false)
-	txt(Vector2(x+mark+4,mid+9),"tam0w’s AoE4 practice",27,INK,BOOK)
+	txt(Vector2(x+mark+4,mid+9),"aoe4-trainer",27,INK,BOOK)
 	hit(Rect2(x,y,339,h),"page:0")
 	var web := OS.has_feature("web")
 	var step := font_pixels(128)+minf(54,roundf((f.size.x-MENU_BASE_WIDTH)*0.09))

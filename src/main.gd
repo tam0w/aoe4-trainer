@@ -40,6 +40,7 @@ const SCENARIO_KEYS := {
 
 
 func _ready() -> void:
+	get_window().title = "aoe4-trainer"
 	get_window().min_size = Vector2i(900,560)
 	previous_settings = settings.duplicate()
 	binds = Bindings.new()
@@ -501,7 +502,7 @@ func do_action(action: String) -> void:
 		"screen": toggle_screen()
 		"credits": modal = "credits"
 		"licenses":
-			var filename := "AoE4-practice-notices.txt"
+			var filename := "aoe4-trainer-notices.txt"
 			var document := ""
 			for item in ["res://NOTICE.txt","res://assets/icons/LICENSE.txt","res://assets/fonts/manrope-OFL.txt","res://assets/fonts/sourceserif4-OFL.txt"]:
 				document += FileAccess.get_file_as_string(item)+"\n\n"

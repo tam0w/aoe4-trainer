@@ -1,4 +1,4 @@
-tam0w’s AoE4 practice
+aoe4-trainer
 Original practice application for keyboard and mouse mechanics. Not affiliated with or endorsed by Microsoft or World's Edge.
 The game trademarks belong to their respective owners.
 
