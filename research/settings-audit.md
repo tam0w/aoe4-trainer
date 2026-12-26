@@ -1,6 +1,6 @@
 # AoE IV settings and micro practice
 
-**Implementation update, 16 December 2026.** The findings below describe the simulator before the follow-up release. The release adds recent contact jumps, separate production camera preferences, regular scout exclusion from military shortcuts, idle scout selection, Ctrl-click queue cancellation, minimap cycling, health bar preferences, worker shelter and recovery, and bounded pursuit of exposed wounded units. See the [current controls](../README.md). The Upgrades Only queue, formation-facing orders and chained rallies remain future work.
+**Implementation update, 16 December 2026.** The findings below describe the simulator before the follow-up release. The release adds recent contact jumps, separate production camera preferences, regular scout exclusion from military shortcuts, idle scout selection, Ctrl-click queue cancellation, minimap cycling, health bar preferences, worker shelter and recovery, and bounded pursuit of exposed wounded units. See the [current controls](../docs/controls.md). The Upgrades Only queue, formation-facing orders and chained rallies remain future work.
 
 **Start with the effect of a keypress on the camera.** A player should be able to select production while watching a fight, jump to the last attack, then return to the same formation. Today the trainer can move the camera to the wrong place even when it correctly recognizes all three hotkeys.
 
